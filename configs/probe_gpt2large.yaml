@@ -1,0 +1,13 @@
+# Reconstruction diagnostic on GPT-2 Large (appendix reconstruction figure): r = 276, through 10K updates.
+data:
+  dataset: openwebtext
+  dir: data/openwebtext
+model:
+  preset: gpt2large
+train:
+  updates: 10000
+comm:
+  method: structmuon
+  rank: 276
+  topk: 150
+  embed_rank: 6

@@ -3,6 +3,7 @@
   python -m structmuon prepare --dataset openwebtext --out data/openwebtext [--source DIR]
   torchrun --nproc_per_node 4 -m structmuon train --config configs/owt_nanogpt.yaml [--set key=value ...]
   python -m structmuon budget --width 768 --q 5 --k 100
+  python -m structmuon analyze --runs runs --targets 160 140
 """
 
 from __future__ import annotations
@@ -28,6 +29,11 @@ def main() -> None:
     b.add_argument("--q", type=int, required=True)
     b.add_argument("--k", type=int, required=True)
 
+    a = sub.add_parser("analyze", help="summarize runs across seeds (Tables 1-2)")
+    a.add_argument("--runs", default="runs")
+    a.add_argument("--targets", type=float, nargs="*", default=[], help="validation PPL targets")
+    a.add_argument("--json", default=None, help="also write the rows to this file")
+
     args = parser.parse_args()
     if args.command == "prepare":
         from .data import prepare
@@ -38,6 +44,16 @@ def main() -> None:
         from .train import train
 
         train(load(args.config, args.set))
+    elif args.command == "analyze":
+        import json
+
+        from .analyze import print_table, summarize
+
+        rows = summarize(args.runs, args.targets)
+        print_table(rows, args.targets)
+        if args.json:
+            with open(args.json, "w") as f:
+                json.dump(rows, f, indent=2)
     else:
         from .budget import ef21_entries, structured_rank
 

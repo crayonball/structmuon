@@ -1,10 +1,12 @@
 # Reconstruction diagnostics on NanoGPT-124M (Figures 2-3 and 12): Muon, SGD and AdamW history
 # bases and PowerSGD at matched payload over r = 32-94, and Top-100 / Top-200 residual corrections.
+# As in the paper, this diagnostic uses separate q, k, v attention matrices.
 data:
   dataset: openwebtext
   dir: data/openwebtext
 model:
   preset: nanogpt124m
+  fused_qkv: false
 train:
   updates: 10000
 comm:

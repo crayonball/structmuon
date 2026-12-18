@@ -1,0 +1,13 @@
+# Reconstruction diagnostic on NanoGPT-124M (appendix reconstruction figure): r = 94, through 10K updates.
+data:
+  dataset: openwebtext
+  dir: data/openwebtext
+model:
+  preset: nanogpt124m
+train:
+  updates: 10000
+comm:
+  method: structmuon
+  rank: 94
+  topk: 100
+  embed_rank: 2

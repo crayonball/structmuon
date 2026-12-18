@@ -33,3 +33,20 @@ def test_method_runs(method, sync, token_dir, tmp_path):
     summary = train(cfg)
     assert np.isfinite(summary["val_loss"]) and summary["uplink_TB_per_worker"] > 0
     assert json.loads((tmp_path / cfg.name / "summary.json").read_text())["method"] == method
+
+
+def test_separate_qkv_probe_and_analyze(token_dir, tmp_path):
+    from structmuon.analyze import summarize
+
+    for seed in (0, 1):
+        cfg = Config(name=f"sep-s{seed}", out_dir=str(tmp_path), seed=seed)
+        cfg.data.dir, cfg.data.seq_len, cfg.data.micro_batch, cfg.data.microsteps = token_dir, 32, 2, 2
+        cfg.model.preset, cfg.model.fused_qkv = "tiny", False
+        cfg.train.updates, cfg.train.warmup, cfg.train.eval_every, cfg.train.log_every = 4, 2, 2, 1
+        cfg.train.amp, cfg.train.profile = "none", True
+        cfg.comm.rank, cfg.comm.topk, cfg.comm.embed_rank = 8, 10, 2
+        cfg.probe.every, cfg.probe.ranks, cfg.probe.topks = 2, [4, 8], [5]
+        train(cfg)
+    rows = summarize(str(tmp_path), [1e9])
+    assert rows[0]["group"] == "sep" and rows[0]["seeds"] == 2
+    assert rows[0]["uplink_GB_at_ppl1e+09"] != "NR"

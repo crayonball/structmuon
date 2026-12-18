@@ -52,11 +52,12 @@ where `qf` is the orthonormal factor of a Householder QR with a positive diagona
 | --- | --- |
 | `structmuon/handlers.py` | Per-matrix communication and update rules: StructMuon (Muon / Momentum-only / Random bases), Full Muon, PowerSGD, EF-PowerMuon, EF-PowerMuon(Top-k), EF21-Muon(Top-k), Dion, and the reconstruction probe |
 | `structmuon/linalg.py` | `qf` and quintic Newton-Schulz |
-| `structmuon/model.py` | GPT decoder with fused QKV and tied embeddings (NanoGPT-124M, GPT-2 Large) |
+| `structmuon/model.py` | GPT decoder with tied embeddings and fused (or separate) QKV (NanoGPT-124M, GPT-2 Large) |
 | `structmuon/data.py` | OpenWebText / WikiText-103 tokenization and a deterministic sampler |
 | `structmuon/budget.py` | Matched budgets and the payload formulas of Appendix C |
 | `structmuon/train.py` | Training loop with one process per worker |
-| `configs/` | Paper settings |
+| `structmuon/analyze.py` | Summaries across seeds and uplink at target PPL |
+| `configs/` | Paper settings (see below) |
 | `scripts/` | Slurm templates for the main runs and the ablations |
 | `tests/` | Unit tests and a 4-process consistency check |
 
@@ -96,6 +97,7 @@ Available methods: `full_muon`, `structmuon`, `powersgd`, `ef_powermuon`, `ef_po
 - `comm.basis=momentum|random` for the basis ablation.
 - `comm.topk=0` for Core-only.
 - `comm.error_feedback=false` to turn off error feedback.
+- `train.profile=true` to time forward/backward, compression, and aggregation plus update per optimizer update.
 
 Use `python -m structmuon budget --width 768 --q 5 --k 100` to compute the matched core rank.
 
@@ -113,6 +115,24 @@ Each run writes the following files to `runs/<name>/`:
 - `probe.csv`: reconstruction diagnostics, if enabled.
 - `summary.json`
 - checkpoints that are resumed automatically.
+
+To summarize the runs across seeds (mean ± SD, PPL, uplink, cosine, and uplink at target PPLs):
+
+```bash
+python -m structmuon analyze --runs runs --targets 160 140
+```
+
+## Configurations
+
+| Config | Paper results |
+| --- | --- |
+| `owt_nanogpt.yaml`, `owt_gpt2large.yaml` | Main comparison at 25K updates (Table 1, matched-PPL communication, budget sensitivity) |
+| `wt103_nanogpt.yaml` | WikiText-103 rank, residual, EF and basis ablations |
+| `owt_nanogpt_ablation.yaml` | OpenWebText basis, residual and EF ablations, one or four rounds |
+| `probe_nanogpt.yaml` | Reconstruction with Muon, SGD and AdamW history bases and PowerSGD (Figs. 2-3), residual Top-k gains |
+| `owt_nanogpt_recon.yaml`, `probe_gpt2large.yaml` | Reconstruction during training at r = 94 and r = 276 |
+
+`scripts/main_runs.sh` and `scripts/ablations.sh` submit every run with the seeds used in the paper.
 
 ## Settings
 

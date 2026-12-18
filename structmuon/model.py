@@ -29,6 +29,7 @@ class GPTConfig:
     vocab: int
     max_pos: int = 512
     dropout: float = 0.0
+    fused_qkv: bool = True  # False: separate q, k, v matrices (reconstruction diagnostic of Figs. 2-3)
 
 
 class Attention(nn.Module):
@@ -36,12 +37,18 @@ class Attention(nn.Module):
         super().__init__()
         self.heads = cfg.heads
         self.dropout = cfg.dropout
-        self.qkv = nn.Linear(cfg.width, 3 * cfg.width)
+        self.fused = cfg.fused_qkv
+        if self.fused:
+            self.qkv = nn.Linear(cfg.width, 3 * cfg.width)
+        else:
+            self.q = nn.Linear(cfg.width, cfg.width)
+            self.k = nn.Linear(cfg.width, cfg.width)
+            self.v = nn.Linear(cfg.width, cfg.width)
         self.proj = nn.Linear(cfg.width, cfg.width)
 
     def forward(self, x):
         b, t, h = x.shape
-        q, k, v = self.qkv(x).split(h, dim=2)
+        q, k, v = self.qkv(x).split(h, dim=2) if self.fused else (self.q(x), self.k(x), self.v(x))
         q, k, v = (z.view(b, t, self.heads, h // self.heads).transpose(1, 2) for z in (q, k, v))
         y = F.scaled_dot_product_attention(q, k, v, is_causal=True, dropout_p=self.dropout if self.training else 0.0)
         return self.proj(y.transpose(1, 2).reshape(b, t, h))
@@ -121,5 +128,5 @@ class GPT(nn.Module):
         return groups
 
 
-def build_model(preset: str, max_pos: int = 512, dropout: float = 0.0) -> GPT:
-    return GPT(GPTConfig(**PRESETS[preset], max_pos=max_pos, dropout=dropout))
+def build_model(preset: str, max_pos: int = 512, dropout: float = 0.0, fused_qkv: bool = True) -> GPT:
+    return GPT(GPTConfig(**PRESETS[preset], max_pos=max_pos, dropout=dropout, fused_qkv=fused_qkv))

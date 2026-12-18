@@ -21,6 +21,7 @@ class Data:
 class Model:
     preset: str = "nanogpt124m"
     dropout: float = 0.0
+    fused_qkv: bool = True
 
 
 @dataclass
@@ -36,6 +37,7 @@ class Train:
     log_every: int = 10
     checkpoint_every: int = 2_500
     compile: bool = False
+    profile: bool = False  # synchronize the GPU to time local computation components
 
 
 @dataclass
