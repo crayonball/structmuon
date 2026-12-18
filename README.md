@@ -1,11 +1,30 @@
 # StructMuon
 
-Code for **StructMuon: Compact Core Communication by Reusing Muon History Subspaces**.
+Official code for **StructMuon: Compact Core Communication by Reusing Muon History Subspaces**
+(ICLR 2027). [Paper on OpenReview](https://openreview.net/forum?id=77V7BF6UKE)
 
-StructMuon compresses data-parallel communication for Muon. Every worker rebuilds the same
-left and right bases from Muon states it already holds, so the bases are never transmitted.
-Each worker then sends an `r x r` core of its error-corrected gradient in those bases, plus a
-small Top-k residual, and keeps the remainder as local error feedback.
+## About the paper
+
+Muon trains large models efficiently, but data-parallel training must synchronize its
+gradients across devices. Low-rank compressors such as PowerSGD reduce this traffic, but
+they build their projection bases separately from the optimizer, so they must either send
+the bases or recompute them with SVDs.
+
+StructMuon takes the bases from Muon itself. Muon's momentum accumulates gradient history,
+and its orthogonalized update keeps paired left and right singular directions. Every worker
+already holds these states, so each one rebuilds the same history subspaces locally and the
+bases are never transmitted. Communication then uses three parts:
+
+- **Core**: each worker sends a compact `r x r` core of its gradient in the shared bases.
+- **Residual**: a Top-k channel carries the few large entries that fall outside the subspaces.
+- **Error feedback**: whatever is not sent stays local and is added to the next gradient.
+
+The paper proves that the communication error contracts without SVD safeguards, and gives a
+nonconvex stationarity bound that tightens as the subspaces capture more of the gradient.
+On GPT-2 Large and NanoGPT-124M over 25K optimizer updates, StructMuon sends 95.5-99.0% less
+uplink data than Full Muon at matched validation perplexity.
+
+## Method
 
 For a hidden matrix, worker `i` and communication round `s`:
 
