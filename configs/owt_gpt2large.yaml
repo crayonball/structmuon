@@ -1,0 +1,15 @@
+# Main OpenWebText comparison, GPT-2 Large (Tables 6-7, Figure 4, Table 1).
+# Matched budget: StructMuon (r, k) = (357, 150), factor rank q = 25, EF21 K = 2hq.
+data:
+  dataset: openwebtext
+  dir: data/openwebtext
+model:
+  preset: gpt2large
+train:
+  updates: 25000
+comm:
+  rank: 357
+  topk: 150
+  factor_rank: 25
+  embed_rank: 6
+  ef21_k: 64000

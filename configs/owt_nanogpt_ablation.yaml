@@ -1,0 +1,14 @@
+# OpenWebText ablations on NanoGPT-124M (Appendices F-G): basis construction, residual and EF,
+# one or four rounds per update. r = 94, k = 100 (Core-only: k = 0), 15K-update schedule.
+data:
+  dataset: openwebtext
+  dir: data/openwebtext
+model:
+  preset: nanogpt124m
+train:
+  updates: 15000
+comm:
+  method: structmuon
+  rank: 94
+  topk: 100
+  embed_rank: 2

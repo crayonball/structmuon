@@ -1,0 +1,15 @@
+# Main OpenWebText comparison, NanoGPT-124M (Tables 6-7, Figure 5, Table 1).
+# Matched budget q_ref = 5: StructMuon (r, k) = (123, 100), factor rank q = 5, EF21 K = 2hq.
+data:
+  dataset: openwebtext
+  dir: data/openwebtext
+model:
+  preset: nanogpt124m
+train:
+  updates: 25000
+comm:
+  rank: 123
+  topk: 100
+  factor_rank: 5
+  embed_rank: 2
+  ef21_k: 7680

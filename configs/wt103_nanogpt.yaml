@@ -1,0 +1,14 @@
+# WikiText-103 ablations on NanoGPT-124M (Figures 6-7, Figure 13): rank, residual budget,
+# basis, residual and EF. Default r = 94, k = 150 with EF; 15K-update schedule.
+data:
+  dataset: wikitext103
+  dir: data/wikitext103
+model:
+  preset: nanogpt124m
+train:
+  updates: 15000
+comm:
+  method: structmuon
+  rank: 94
+  topk: 150
+  embed_rank: 2

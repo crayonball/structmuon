@@ -1,0 +1,18 @@
+# Reconstruction diagnostics on NanoGPT-124M (Figures 2-3 and 12): Muon, SGD and AdamW history
+# bases and PowerSGD at matched payload over r = 32-94, and Top-100 / Top-200 residual corrections.
+data:
+  dataset: openwebtext
+  dir: data/openwebtext
+model:
+  preset: nanogpt124m
+train:
+  updates: 10000
+comm:
+  method: structmuon
+  rank: 94
+  topk: 100
+  embed_rank: 2
+probe:
+  every: 100
+  ranks: [32, 40, 48, 56, 64, 72, 80, 88, 94]
+  topks: [100, 200]
